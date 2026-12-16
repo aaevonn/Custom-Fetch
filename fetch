@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+
+# --- Neo-Brutalist Terminal Fetch ---
+
+# Palette (MaterialOS / Hyprland - Soft Pastel)
+
+# Backgrounds
+BG_CORAL="\e[48;2;255;179;161m"
+BG_GREEN="\e[48;2;197;225;165m"
+
+# Foregrounds
+FG_CORAL="\e[38;2;255;179;161m"
+FG_GREEN="\e[38;2;197;225;165m"
+FG_YELLOW="\e[38;2;242;204;120m"
+FG_BLUE="\e[38;2;142;180;220m"
+FG_PURPLE="\e[38;2;205;160;220m"
+FG_MUTED="\e[38;2;174;157;173m"
+
+# Text colors
+FG_TEXT="\e[38;2;235;224;232m"
+FG_LABEL="\e[38;2;255;205;190m"
+FG_BADGE="\e[38;2;45;35;43m"
+FG_BORDER="\e[38;2;145;125;145m"
+
+BOLD="\e[1m"
+RESET="\e[0m"
+
+# System Info
+HN="${HOSTNAME:-$(cat /etc/hostname 2>/dev/null || uname -n)}"
+USER_HOST="${USER}@${HN}"
+OS="Arch Linux"
+KERNEL="$(uname -r)"
+WM="Hyprland (Wayland)"
+SHELL_NAME="$(basename "$SHELL")"
+PKGS="$(pacman -Qq 2>/dev/null | wc -l) (pacman)"
+UPTIME="$(uptime -p 2>/dev/null | sed -e 's/up //' -e 's/ hours\?/h/' -e 's/ hour\?/h/' -e 's/ minutes\?/m/' -e 's/ minute\?/m/' -e 's/ days\?/d/' -e 's/ day\?/d/')"
+MEM="$(free -m | awk '/^Mem:/ {printf "%.1fGB (%d%%)", $3/1024, $3*100/$2}')"
+CPU_TEMP="$(for h in /sys/class/hwmon/hwmon*; do
+  case "$(cat "$h/name" 2>/dev/null)" in
+    coretemp|k10temp|zenpower)
+      awk '{printf "%d°C", $1/1000}' "$h/temp1_input"
+      break
+      ;;
+  esac
+done)"
+[ -z "$CPU_TEMP" ] && CPU_TEMP="$(awk '{printf "%d°C", $1/1000}' /sys/class/thermal/thermal_zone0/temp 2>/dev/null)"
+
+
+
+
+# Battery
+BAT_INFO="$(upower -i "$(upower -e | grep 'BAT' | head -n1)")"
+
+BAT="$(printf '%s\n' "$BAT_INFO" | awk '/percentage:/ {print $2}')"
+
+icon="$(printf '%s\n' "$BAT_INFO" | awk '
+  /percentage:/ {
+    p=$2
+    gsub(/%/, "", p)
+  }
+  /state:/ {s=$2}
+  END {
+    if (s == "charging") icon="󰂄"
+    else if (p <= 10) icon="󰁺"
+    else if (p <= 20) icon="󰁻"
+    else if (p <= 30) icon="󰁼"
+    else if (p <= 40) icon="󰁽"
+    else if (p <= 50) icon="󰁾"
+    else if (p <= 60) icon="󰁿"
+    else if (p <= 70) icon="󰂀"
+    else if (p <= 80) icon="󰂁"
+    else if (p <= 90) icon="󰂂"
+    else icon="󰁹"
+
+    print icon
+  }
+')"
+
+
+echo ""
+
+# Top Border
+echo -e "  ${FG_BORDER}╭──────────────────────────────────╮${RESET}"
+
+# Header Badges
+echo -e "  ${FG_BORDER}│${RESET} ${BG_CORAL}${FG_BADGE}${BOLD} 󰣇 ARCH LINUX ${RESET} ${BG_GREEN}${FG_BADGE}${BOLD} 󱂬 HYPRLAND ${RESET}    ${FG_BORDER}│█${RESET}"
+
+# Divider
+echo -e "  ${FG_BORDER}├──────────────────────────────────┤█${RESET}"
+
+# System Information
+printf "  ${FG_BORDER}│${RESET}  ${BOLD}${FG_LABEL}󰀉  user${RESET}    ${FG_MUTED}›${RESET}  ${FG_TEXT}%-17.17s${RESET} ${FG_BORDER}│█${RESET}\n" "$USER_HOST"
+printf "  ${FG_BORDER}│${RESET}  ${BOLD}${FG_LABEL}󰌢  kernel${RESET}  ${FG_MUTED}›${RESET}  ${FG_TEXT}%-17.17s${RESET} ${FG_BORDER}│█${RESET}\n" "$KERNEL"
+
+printf "  ${FG_BORDER}│${RESET}  ${BOLD}${FG_LABEL}󰉋  shell${RESET}   ${FG_MUTED}›${RESET}  ${FG_TEXT}%-17.17s${RESET} ${FG_BORDER}│█${RESET}\n" "$SHELL_NAME"
+printf "  ${FG_BORDER}│${RESET}  ${BOLD}${FG_LABEL}󰏖  pkgs${RESET}    ${FG_MUTED}›${RESET}  ${FG_TEXT}%-17.17s${RESET} ${FG_BORDER}│█${RESET}\n" "$PKGS"
+printf "  ${FG_BORDER}│${RESET}  ${BOLD}${FG_LABEL}󱎫  uptime${RESET}  ${FG_MUTED}›${RESET}  ${FG_TEXT}%-17.17s${RESET} ${FG_BORDER}│█${RESET}\n" "$UPTIME"
+printf "  ${FG_BORDER}│${RESET}  ${BOLD}${FG_LABEL}󰍛  memory${RESET}  ${FG_MUTED}›${RESET}  ${FG_TEXT}%-17.17s${RESET} ${FG_BORDER}│█${RESET}\n" "$MEM"
+printf "  ${FG_BORDER}│${RESET}  ${BOLD}${FG_LABEL}󰔏  temp${RESET}    ${FG_MUTED}›${RESET}  ${FG_TEXT}%-17.17s${RESET} ${FG_BORDER} │█${RESET}\n" "${CPU_TEMP}"
+printf "  ${FG_BORDER}│${RESET}  ${BOLD}${FG_LABEL}${icon} battery${RESET}  ${FG_MUTED}›${RESET}  ${FG_TEXT}%-17.17s${RESET} ${FG_BORDER}│█${RESET}\n" "${BAT}"
+
+# Divider
+echo -e "  ${FG_BORDER}├──────────────────────────────────┤█${RESET}"
+
+# Palette Swatches
+echo -e "  ${FG_BORDER}│${RESET}  ${FG_CORAL}███${RESET}  ${FG_GREEN}███${RESET}  ${FG_YELLOW}███${RESET}  ${FG_BLUE}███${RESET}  ${FG_PURPLE}███${RESET}  ${FG_TEXT}███${RESET}    ${FG_BORDER}│█${RESET}"
+
+# Bottom Border & Hard Shadow
+echo -e "  ${FG_BORDER}╰──────────────────────────────────╯${FG_BORDER}█${RESET}"
+echo -e "   ${FG_BORDER}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀${RESET}"
+
+echo ""
