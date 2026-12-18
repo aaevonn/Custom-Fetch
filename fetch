@@ -61,6 +61,7 @@ icon="$(printf '%s\n' "$BAT_INFO" | awk '
   /state:/ {s=$2}
   END {
     if (s == "charging") icon="󰂄"
+    else if (s == "fully-charged") icon="󱟢"
     else if (p <= 10) icon="󰁺"
     else if (p <= 20) icon="󰁻"
     else if (p <= 30) icon="󰁼"
@@ -97,7 +98,7 @@ printf "  ${FG_BORDER}│${RESET}  ${BOLD}${FG_LABEL}󰏖  pkgs${RESET}    ${FG_
 printf "  ${FG_BORDER}│${RESET}  ${BOLD}${FG_LABEL}󱎫  uptime${RESET}  ${FG_MUTED}›${RESET}  ${FG_TEXT}%-17.17s${RESET} ${FG_BORDER}│█${RESET}\n" "$UPTIME"
 printf "  ${FG_BORDER}│${RESET}  ${BOLD}${FG_LABEL}󰍛  memory${RESET}  ${FG_MUTED}›${RESET}  ${FG_TEXT}%-17.17s${RESET} ${FG_BORDER}│█${RESET}\n" "$MEM"
 printf "  ${FG_BORDER}│${RESET}  ${BOLD}${FG_LABEL}󰔏  temp${RESET}    ${FG_MUTED}›${RESET}  ${FG_TEXT}%-17.17s${RESET} ${FG_BORDER} │█${RESET}\n" "${CPU_TEMP}"
-printf "  ${FG_BORDER}│${RESET}  ${BOLD}${FG_LABEL}${icon} battery${RESET}  ${FG_MUTED}›${RESET}  ${FG_TEXT}%-17.17s${RESET} ${FG_BORDER}│█${RESET}\n" "${BAT}"
+printf "  ${FG_BORDER}│${RESET}  ${BOLD}${FG_LABEL}${icon}  battery${RESET} ${FG_MUTED}›${RESET}  ${FG_TEXT}%-17.17s${RESET} ${FG_BORDER}│█${RESET}\n" "${BAT}"
 
 # Divider
 echo -e "  ${FG_BORDER}├──────────────────────────────────┤█${RESET}"
